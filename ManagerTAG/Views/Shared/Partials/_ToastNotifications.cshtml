@@ -1,0 +1,32 @@
+<div id="toast-container" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 space-y-2 transition-opacity duration-300">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="bg-green-100/90 items-center gap-2 backdrop-blur-md text-green-700 px-6 py-4 rounded-xl shadow-2xl min-w-[400px] border border-green-200 text-center">
+            <p class="text-sm font-bold">Thành công</p>
+            <p class="text-xs text-green-700/70">@TempData["SuccessMessage"]</p>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="bg-error-container text-error px-6 py-4 rounded-xl shadow-2xl min-w-[400px] border border-error/20 text-center">
+            <p class="text-sm font-bold">Có lỗi xảy ra</p>
+            <p class="text-xs">@TempData["ErrorMessage"]</p>
+        </div>
+    }
+</div>
+
+<script>
+    (function () {
+        var toastContainer = document.getElementById('toast-container');
+        if (!toastContainer || !toastContainer.children.length) {
+            return;
+        }
+
+        setTimeout(function () {
+            toastContainer.classList.add('opacity-0');
+            setTimeout(function () {
+                toastContainer.remove();
+            }, 300);
+        }, 5000);
+    })();
+</script>

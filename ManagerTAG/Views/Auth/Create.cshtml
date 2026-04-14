@@ -1,0 +1,115 @@
+﻿@model ManagerTAG.Models.Auth.CreateAccountViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Tạo tài khoản mới";
+    var roleOptions = ViewBag.RoleOptions as IEnumerable<SelectListItem> ?? Enumerable.Empty<SelectListItem>();
+    var selectedRoleIds = Model.SelectedRoleId ?? new List<int>();
+}
+
+<form asp-action="Create" method="post" enctype="multipart/form-data" class="space-y-6">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="rounded-xl border border-error/20 bg-error-container px-4 py-3 text-sm text-error"></div>
+
+    <div class="space-y-1">
+        <p class="text-sm font-semibold text-on-surface-variant">
+            <a asp-action="Index" class="hover:underline">Quản lý người dùng</a>
+            <span class="mx-2">›</span>
+            <span class="text-primary">Thêm người dùng mới</span>
+        </p>
+        <h1 class="text-4xl font-extrabold tracking-tight text-on-surface">@ViewData["Title"]</h1>
+        <p class="max-w-2xl text-on-surface-variant">Thiết lập thông tin định danh và phân quyền hệ thống cho thành viên mới của ManagerTAG.</p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div class="space-y-5 lg:col-span-8">
+            <section class="rounded-3xl bg-surface-container-lowest p-6 shadow-sm">
+                <h2 class="mb-5 text-xs font-extrabold uppercase tracking-widest text-on-surface-variant">Thông tin cá nhân</h2>
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div>
+                        <label asp-for="FullName" class="mb-1 block text-sm font-semibold text-on-surface">Họ và tên</label>
+                        <input asp-for="FullName" class="w-full rounded-2xl border-none bg-surface-container-low px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40" placeholder="Nhập tên đầy đủ" />
+                        <span asp-validation-for="FullName" class="mt-1 block text-xs text-error"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Email" class="mb-1 block text-sm font-semibold text-on-surface">Địa chỉ Email</label>
+                        <input asp-for="Email" class="w-full rounded-2xl border-none bg-surface-container-low px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40" placeholder="example@managertag.com" autocomplete="email" />
+                        <span asp-validation-for="Email" class="mt-1 block text-xs text-error"></span>
+                    </div>
+                    <div>
+                        <label asp-for="PhoneNumber" class="mb-1 block text-sm font-semibold text-on-surface">Số điện thoại</label>
+                        <input asp-for="PhoneNumber" class="w-full rounded-2xl border-none bg-surface-container-low px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40" placeholder="+84 000 000 000" autocomplete="tel" />
+                        <span asp-validation-for="PhoneNumber" class="mt-1 block text-xs text-error"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Username" class="mb-1 block text-sm font-semibold text-on-surface">Tên đăng nhập</label>
+                        <input asp-for="Username" class="w-full rounded-2xl border-none bg-surface-container-low px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40" autocomplete="username" />
+                        <span asp-validation-for="Username" class="mt-1 block text-xs text-error"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Password" class="mb-1 block text-sm font-semibold text-on-surface">Mật khẩu</label>
+                        <input asp-for="Password" type="password" class="w-full rounded-2xl border-none bg-surface-container-low px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40" autocomplete="new-password" />
+                        <span asp-validation-for="Password" class="mt-1 block text-xs text-error"></span>
+                    </div>
+                    <div>
+                        <label asp-for="ConfirmPassword" class="mb-1 block text-sm font-semibold text-on-surface">Xác nhận mật khẩu</label>
+                        <input asp-for="ConfirmPassword" type="password" class="w-full rounded-2xl border-none bg-surface-container-low px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40" autocomplete="new-password" />
+                        <span asp-validation-for="ConfirmPassword" class="mt-1 block text-xs text-error"></span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="rounded-3xl bg-surface-container-lowest p-6 shadow-sm">
+                <h2 class="mb-5 text-xs font-extrabold uppercase tracking-widest text-on-surface-variant">Quyền hạn hệ thống</h2>
+                <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    @foreach (var item in roleOptions)
+                    {
+                        var roleId = int.TryParse(item.Value, out var parsed) ? parsed : 0;
+                        var isChecked = selectedRoleIds.Contains(roleId);
+                        <label for="role_@item.Value" class="flex cursor-pointer items-start gap-3 rounded-2xl border border-outline-variant/30 bg-surface-container-low px-4 py-3 transition-colors hover:bg-slate-100">
+                            <input class="mt-1 h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary" type="checkbox" name="SelectedRoleId" value="@item.Value" id="role_@item.Value" @(isChecked ? "checked" : null) />
+                            <span>
+                                <span class="block text-sm font-semibold text-on-surface">@item.Text</span>
+                                <span class="block text-xs text-on-surface-variant">Cho phép truy cập theo vai trò @item.Text.</span>
+                            </span>
+                        </label>
+                    }
+                </div>
+            </section>
+        </div>
+
+        <div class="space-y-5 lg:col-span-4">
+            <section class="rounded-3xl bg-gradient-to-br from-primary-container to-primary p-6 text-white shadow-sm">
+                <span class="material-symbols-outlined mb-3 inline-block rounded-full bg-white/20 p-2">info</span>
+                <h2 class="text-3xl font-extrabold tracking-tight">Lưu ý bảo mật</h2>
+                <p class="mt-3 text-sm text-white/90">Mỗi tài khoản mới sẽ nhận được một email xác thực. Hãy đảm bảo địa chỉ email chính xác để kích hoạt tài khoản thành công.</p>
+                <p class="mt-6 text-xs font-bold uppercase tracking-wider text-white/90">Tiêu chuẩn ISO 27001</p>
+            </section>
+
+            <section class="rounded-3xl border border-dashed border-outline-variant/50 bg-surface-container-low p-6 text-center">
+                <div class="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full border-2 border-outline-variant/40 text-on-surface-variant">
+                    <span class="material-symbols-outlined">add_a_photo</span>
+                </div>
+                <h3 class="text-lg font-bold text-on-surface">Ảnh đại diện</h3>
+                <p class="mt-2 text-xs text-on-surface-variant">Chọn file từ máy (JPG, PNG, WEBP, tối đa 2MB) hoặc dán URL bên dưới. Nếu chọn file, URL sẽ bị bỏ qua.</p>
+                <label asp-for="AvatarFile" class="mt-4 block text-left text-xs font-semibold text-on-surface-variant">Chọn ảnh từ máy</label>
+                <input asp-for="AvatarFile" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" class="mt-1 block w-full cursor-pointer rounded-2xl border border-dashed border-outline-variant/50 bg-white px-4 py-3 text-sm file:mr-4 file:cursor-pointer file:rounded-xl file:border-0 file:bg-primary-container file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white focus:outline-none focus:ring-2 focus:ring-primary/40" />
+                <span asp-validation-for="AvatarFile" class="mt-1 block text-xs text-error"></span>
+                <!-- <p class="mt-4 text-xs font-semibold text-on-surface-variant">Hoặc URL ảnh</p> -->
+                <!-- <input asp-for="AvatarUrl" type="url" class="mt-1 w-full rounded-2xl border-none bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40" placeholder="https://..." /> -->
+                <span asp-validation-for="AvatarUrl" class="mt-1 block text-xs text-error"></span>
+            </section>
+        </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-3 pt-2">
+        <a asp-action="Index" class="rounded-full px-6 py-3 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low">Hủy</a>
+        <button type="submit" class="rounded-full bg-gradient-to-br from-primary-container to-primary px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition-transform hover:scale-105">
+            Thêm người dùng
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

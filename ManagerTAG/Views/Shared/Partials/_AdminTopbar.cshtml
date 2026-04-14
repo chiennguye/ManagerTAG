@@ -1,0 +1,21 @@
+<header class="fixed top-0 right-0 left-72 h-16 flex justify-between items-center px-8 z-30 bg-white/80 backdrop-blur-xl font-['Inter'] text-sm font-medium">
+    <div class="flex items-center flex-1 max-w-xl">
+        <div class="relative w-full group focus-within:ring-2 focus-within:ring-blue-500 rounded-full">
+            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+            <input class="w-full pl-12 pr-4 py-2 bg-surface-container-low border-none rounded-full text-sm focus:ring-0 focus:outline-none transition-all placeholder:text-on-surface-variant/50" placeholder="Tìm kiếm hồ sơ quản lý..." type="text"/>
+        </div>
+    </div>
+    <div class="flex items-center gap-2">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form asp-controller="Auth" asp-action="Logout" method="post" class="m-0">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="px-4 py-2 rounded-full text-xs font-bold text-error hover:bg-error-container transition-colors">Đăng xuất</button>
+            </form>
+        }
+        else
+        {
+            <a asp-controller="Auth" asp-action="Login" class="px-4 py-2 rounded-full text-xs font-bold text-white bg-primary">Đăng nhập</a>
+        }
+    </div>
+</header>

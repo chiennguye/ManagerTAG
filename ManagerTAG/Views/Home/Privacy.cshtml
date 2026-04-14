@@ -1,0 +1,170 @@
+﻿@{
+    ViewData["Title"] = "Bảo mật & Quyền riêng tư";
+}
+
+<section class="space-y-7">
+    <header>
+        <!-- <p class="text-[11px] font-extrabold uppercase tracking-[0.16em] text-on-surface-variant/70">Cấu hình hệ thống</p> -->
+        <h1 class="mt-1.5 text-4xl font-extrabold tracking-tight text-on-surface">Cài đặt Bảo mật & Quyền riêng tư</h1>
+        <p class="mt-1.5 max-w-3xl text-base leading-relaxed text-on-surface-variant">
+            Quản lý các tùy chọn bảo mật tài khoản, xác thực đa yếu tố và kiểm soát dữ liệu cá nhân của bạn trên hệ thống ManagerTAG.
+        </p>
+    </header>
+
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-12">
+        <div class="space-y-6 xl:col-span-7">
+            <article class="rounded-[34px] bg-surface-container-lowest p-7 shadow-sm">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                            <i class="bi bi-shield-lock text-lg"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-extrabold tracking-tight text-on-surface">Xác thực hai yếu tố (2FA)</h2>
+                            <p class="mt-1 text-sm text-on-surface-variant">Thêm một lớp bảo mật cho tài khoản của bạn bằng mã xác thực điện thoại.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">Đã kích hoạt</span>
+                        <button type="button" aria-label="Bật tắt 2FA" class="relative inline-flex h-7 w-12 items-center rounded-full bg-primary p-1">
+                            <span class="inline-block h-5 w-5 translate-x-5 rounded-full bg-white"></span>
+                        </button>
+                    </div>
+                </div>
+                <div class="mt-5 flex items-start gap-3 rounded-2xl bg-surface-container px-5 py-4 text-sm text-on-surface-variant">
+                    <i class="bi bi-info-circle mt-0.5"></i>
+                    <p>Khi bật 2FA, chúng tôi sẽ yêu cầu xác minh mỗi khi bạn đăng nhập từ một thiết bị hoặc trình duyệt không xác định.</p>
+                </div>
+            </article>
+
+            <article class="rounded-[34px] bg-surface-container-lowest p-7 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                        <i class="bi bi-three-dots text-xl"></i>
+                    </div>
+                    <h2 class="text-3xl font-extrabold tracking-tight text-on-surface">Đổi mật khẩu</h2>
+                </div>
+
+                <form class="mt-6 space-y-4">
+                    <div>
+                        <label class="mb-2 block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant/80">Mật khẩu hiện tại</label>
+                        <input type="password" value="************" class="w-full rounded-2xl border-none bg-surface-container px-4 py-3 text-sm font-medium text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30" />
+                    </div>
+                    <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                        <div>
+                            <label class="mb-2 block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant/80">Mật khẩu mới</label>
+                            <input type="password" value="************" class="w-full rounded-2xl border-none bg-surface-container px-4 py-3 text-sm font-medium text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30" />
+                        </div>
+                        <div>
+                            <label class="mb-2 block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant/80">Xác nhận mật khẩu mới</label>
+                            <input type="password" value="************" class="w-full rounded-2xl border-none bg-surface-container px-4 py-3 text-sm font-medium text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/30" />
+                        </div>
+                    </div>
+                    <button type="button" class="rounded-full bg-gradient-to-br from-primary-container to-primary px-8 py-3 text-sm font-bold text-white shadow-lg shadow-primary/25 transition hover:scale-[1.02]">
+                        Cập nhật mật khẩu
+                    </button>
+                </form>
+            </article>
+
+            <article class="rounded-[34px] bg-surface-container-lowest p-7 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+                        <i class="bi bi-eye-slash text-lg"></i>
+                    </div>
+                    <h2 class="text-3xl font-extrabold tracking-tight text-on-surface">Quyền riêng tư dữ liệu</h2>
+                </div>
+
+                <div class="mt-6 space-y-4">
+                    <label class="flex items-start gap-3">
+                        <input type="checkbox" checked class="mt-0.5 h-5 w-5 rounded-full border-outline-variant text-primary focus:ring-primary/30" />
+                        <span>
+                            <span class="block text-lg font-semibold text-on-surface">Cho phép thu thập dữ liệu sử dụng</span>
+                            <span class="block text-sm text-on-surface-variant">Giúp chúng tôi cải thiện ManagerTAG bằng cách gửi báo cáo ẩn danh về cách bạn tương tác với ứng dụng.</span>
+                        </span>
+                    </label>
+                    <label class="flex items-start gap-3">
+                        <input type="checkbox" checked class="mt-0.5 h-5 w-5 rounded-full border-outline-variant text-primary focus:ring-primary/30" />
+                        <span>
+                            <span class="block text-lg font-semibold text-on-surface">Thông báo bảo mật qua Email</span>
+                            <span class="block text-sm text-on-surface-variant">Nhận cảnh báo ngay lập tức về các thay đổi quan trọng đối với bảo mật tài khoản của bạn.</span>
+                        </span>
+                    </label>
+                    <label class="flex items-start gap-3">
+                        <input type="checkbox" class="mt-0.5 h-5 w-5 rounded-full border-outline-variant text-primary focus:ring-primary/30" />
+                        <span>
+                            <span class="block text-lg font-semibold text-on-surface">Hiển thị trạng thái hoạt động</span>
+                            <span class="block text-sm text-on-surface-variant">Cho phép các thành viên khác trong nhóm biết khi nào bạn đang trực tuyến.</span>
+                        </span>
+                    </label>
+                </div>
+            </article>
+        </div>
+
+        <aside class="space-y-6 xl:col-span-5">
+            <article class="rounded-[34px] bg-surface-container-lowest p-6 shadow-sm">
+                <div class="mb-5 flex items-center justify-between">
+                    <h3 class="text-3xl font-extrabold tracking-tight text-on-surface">Phiên đăng nhập</h3>
+                    <span class="rounded-full bg-surface-container px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">3 đang chạy</span>
+                </div>
+                <div class="space-y-3">
+                    <div class="flex items-start justify-between rounded-2xl bg-surface-container px-4 py-3">
+                        <div class="flex items-start gap-3">
+                            <i class="bi bi-laptop mt-0.5 text-lg text-on-surface-variant"></i>
+                            <div>
+                                <p class="text-sm font-bold text-on-surface">Chrome / MacOS <span class="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">Hiện tại</span></p>
+                                <p class="text-xs text-on-surface-variant">TP. Hồ Chí Minh, Việt Nam • 2 phút trước</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-start justify-between rounded-2xl bg-surface-container px-4 py-3">
+                        <div class="flex items-start gap-3">
+                            <i class="bi bi-phone mt-0.5 text-lg text-on-surface-variant"></i>
+                            <div>
+                                <p class="text-sm font-bold text-on-surface">Safari / iPhone 14 Pro</p>
+                                <p class="text-xs text-on-surface-variant">Hà Nội, Việt Nam • 4 giờ trước</p>
+                            </div>
+                        </div>
+                        <button class="rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-700">Đăng xuất</button>
+                    </div>
+                    <div class="flex items-start justify-between rounded-2xl bg-surface-container px-4 py-3">
+                        <div class="flex items-start gap-3">
+                            <i class="bi bi-display mt-0.5 text-lg text-on-surface-variant"></i>
+                            <div>
+                                <p class="text-sm font-bold text-on-surface">Edge / Windows 11</p>
+                                <p class="text-xs text-on-surface-variant">Đà Nẵng, Việt Nam • Hôm qua</p>
+                            </div>
+                        </div>
+                        <button class="rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-700">Đăng xuất</button>
+                    </div>
+                </div>
+                <button class="mt-4 w-full rounded-full bg-surface-container px-4 py-2.5 text-sm font-bold text-on-surface-variant">
+                    Đăng xuất khỏi tất cả các thiết bị khác
+                </button>
+            </article>
+
+            <article class="relative overflow-hidden rounded-[34px] bg-gradient-to-br from-primary-container to-primary p-6 text-white shadow-lg shadow-primary/25">
+                <div class="absolute -right-6 -bottom-6 h-28 w-28 rounded-full bg-white/10"></div>
+                <p class="text-[11px] font-extrabold uppercase tracking-[0.15em] text-white/80">Điểm bảo mật</p>
+                <div class="mt-2 flex items-end justify-between">
+                    <p class="text-sm font-semibold text-white/90">Mức độ an toàn tài khoản</p>
+                    <p class="text-5xl font-extrabold">92%</p>
+                </div>
+                <div class="mt-4 h-1.5 w-full rounded-full bg-white/30">
+                    <div class="h-1.5 w-[92%] rounded-full bg-white"></div>
+                </div>
+                <p class="mt-5 text-sm text-white/85">Tài khoản của bạn có độ an toàn cao. Hãy cân nhắc cập nhật mật khẩu sau mỗi 6 tháng để duy trì mức bảo mật tối đa.</p>
+                <button class="mt-5 rounded-full bg-white px-6 py-2.5 text-sm font-bold text-primary">Chạy kiểm tra bảo mật</button>
+            </article>
+
+            <article class="rounded-[34px] border border-amber-200 bg-amber-50 px-5 py-4">
+                <div class="flex items-start gap-3">
+                    <i class="bi bi-exclamation-triangle text-lg text-amber-700"></i>
+                    <div>
+                        <h4 class="text-sm font-bold text-amber-800">Lưu ý quan trọng</h4>
+                        <p class="mt-1 text-sm text-amber-700">Mọi thay đổi trong phần này có thể ảnh hưởng đến khả năng truy cập hệ thống của bạn. Vui lòng kiểm tra kỹ thông tin.</p>
+                    </div>
+                </div>
+            </article>
+        </aside>
+    </div>
+</section>
