@@ -1,4 +1,4 @@
-﻿using ManagerTAG.data.Entities;
+using ManagerTAG.data.Entities;
 using ManagerTAG.Models.Auth;
 using ManagerTAG.data;
 using Microsoft.AspNetCore.Authentication;
@@ -56,7 +56,7 @@ namespace ManagerTAG.Controllers
                 new() { Value = "DELETED", Text = "Đã xóa (trạng thái)" }
             };
         }
-
+        // upload avatar
         private async Task<(bool Ok, string? ErrorMessage, string? AvatarUrl)> ResolveAvatarForSaveAsync(
             IFormFile? avatarFile,
             string? avatarUrlFromForm)

@@ -13,6 +13,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
 
 builder.Services.AddDbContext<MyDbContext>(options => options.UseMySQL(connectionString));
 builder.Services.AddMemoryCache();
+builder.Services.AddHostedService<ExpiredRefreshTokenCleanupService>();
 
 // Add services to the container.
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
