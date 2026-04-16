@@ -123,7 +123,98 @@ namespace ManagerTAG.Controllers
                 RoleSummary = string.Join(", ", u.Roles.OrderBy(r => r.Name).Select(r => r.Name))
             }).ToList();
 
+            if (long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var currentUserIdForList))
+            {
+                ViewData["CurrentUserId"] = currentUserIdForList;
+            }
+
             return View(model);
+        }
+
+        // lock account
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "ADMIN")]
+        public async Task<IActionResult> Lock(long id)
+        {
+            if (!long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var currentUserId))
+            {
+                return Unauthorized();
+            }
+
+            if (id == currentUserId)
+            {
+                TempData["ErrorMessage"] = "Bạn không thể khóa chính tài khoản của mình.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var user = await _context.Users
+                .FirstOrDefaultAsync(u => u.Id == id && u.DeletedAt == null);
+
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            if (string.Equals(user.Status, "LOCKED", StringComparison.OrdinalIgnoreCase))
+            {
+                TempData["ErrorMessage"] = "Tài khoản này đã bị khóa.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            user.Status = "LOCKED";
+            user.UpdatedAt = DateTime.UtcNow;
+
+            var activeTokens = await _context.RefreshTokens
+                .Where(rt => rt.UserId == id && rt.Revoked != true)
+                .ToListAsync();
+            foreach (var rt in activeTokens)
+            {
+                rt.Revoked = true;
+            }
+
+            await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = $"Đã khóa tài khoản {user.Username ?? user.Email}.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // unlock account
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "ADMIN")]
+        public async Task<IActionResult> Unlock(long id)
+        {
+            if (!long.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var currentUserId))
+            {
+                return Unauthorized();
+            }
+
+            if (id == currentUserId)
+            {
+                TempData["ErrorMessage"] = "Không thể mở khóa tài khoản của mình.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var user = await _context.Users
+                .FirstOrDefaultAsync(u => u.Id == id && u.DeletedAt == null);
+
+            if (user == null)
+            {
+                return NotFound();
+            }
+
+            if (!string.Equals(user.Status, "LOCKED", StringComparison.OrdinalIgnoreCase))
+            {
+                TempData["ErrorMessage"] = "Tài khoản này không ở trạng thái đã khóa.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            user.Status = "ACTIVE";
+            user.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = $"Đã mở khóa tài khoản {user.Username ?? user.Email}.";
+            return RedirectToAction(nameof(Index));
         }
 
         // GET: Auth/Details/id (Account details page)

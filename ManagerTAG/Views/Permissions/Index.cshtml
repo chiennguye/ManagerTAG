@@ -1,0 +1,42 @@
+@model IReadOnlyList<ManagerTAG.Models.Organization.PermissionListItemViewModel>
+@{
+    ViewData["Title"] = "Quyền hạn";
+}
+
+<section class="space-y-6">
+    <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+        <div>
+            <h1 class="mt-1.5 text-4xl font-extrabold tracking-tight text-on-surface">@ViewData["Title"]</h1>
+            <p class="mt-1 text-on-surface-variant">Các quyền hệ thống dùng cho vai trò và phân quyền.</p>
+        </div>
+    </div>
+
+    <div class="overflow-hidden rounded-3xl bg-surface-container-lowest shadow-sm">
+        @if (Model.Count == 0)
+        {
+            <p class="px-7 py-12 text-center text-sm font-medium text-on-surface-variant">Chưa có quyền nào trong cơ sở dữ liệu.</p>
+        }
+        else
+        {
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[480px]">
+                    <thead>
+                        <tr class="border-b border-outline-variant/20 text-left text-[11px] font-extrabold uppercase tracking-widest text-on-surface-variant/70">
+                            <th class="px-7 py-5 w-24">Mã</th>
+                            <th class="px-5 py-5">Tên quyền</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline-variant/15">
+                        @foreach (var row in Model)
+                        {
+                            <tr class="hover:bg-surface-container-low transition-colors">
+                                <td class="px-7 py-4 text-sm font-mono text-on-surface-variant">@row.Id</td>
+                                <td class="px-5 py-4 text-sm font-semibold text-on-surface">@row.Name</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>

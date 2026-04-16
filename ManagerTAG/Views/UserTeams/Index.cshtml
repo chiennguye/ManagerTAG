@@ -1,0 +1,105 @@
+@model ManagerTAG.Models.Organization.UserTeamsIndexViewModel
+@{
+    ViewData["Title"] = "Phân bổ nhân sự";
+}
+
+<section class="space-y-6">
+    <div class="space-y-1">
+        <h1 class="mt-1.5 text-4xl font-extrabold tracking-tight text-on-surface">@ViewData["Title"]</h1>
+        <p class="mt-1 text-on-surface-variant">Gán người dùng vào đội nhóm với vai trò cụ thể.</p>
+    </div>
+
+    <form asp-action="Assign" method="post" class="space-y-5 rounded-3xl bg-surface-container-lowest p-6 shadow-sm">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="rounded-xl border border-error/20 bg-error-container px-4 py-3 text-sm text-error"></div>
+
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <div class="lg:col-span-4">
+                <label asp-for="Form.UserId" class="mb-2 block text-sm font-semibold text-on-surface"></label>
+                <select asp-for="Form.UserId" asp-items="Model.UserOptions" class="w-full rounded-2xl border-none bg-surface-container-low px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40">
+                    <option value="">-- Chọn người dùng --</option>
+                </select>
+                <span asp-validation-for="Form.UserId" class="mt-2 block text-xs text-error"></span>
+            </div>
+            <div class="lg:col-span-3">
+                <label asp-for="Form.TeamId" class="mb-2 block text-sm font-semibold text-on-surface"></label>
+                <select asp-for="Form.TeamId" asp-items="Model.TeamOptions" class="w-full rounded-2xl border-none bg-surface-container-low px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40">
+                    <option value="">-- Chọn đội nhóm --</option>
+                </select>
+                <span asp-validation-for="Form.TeamId" class="mt-2 block text-xs text-error"></span>
+            </div>
+            <div class="lg:col-span-3">
+                <label asp-for="Form.TeamRoleId" class="mb-2 block text-sm font-semibold text-on-surface"></label>
+                <select asp-for="Form.TeamRoleId" asp-items="Model.TeamRoleOptions" class="w-full rounded-2xl border-none bg-surface-container-low px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40">
+                    <option value="">-- Chọn vai trò đội --</option>
+                </select>
+                <span asp-validation-for="Form.TeamRoleId" class="mt-2 block text-xs text-error"></span>
+            </div>
+            <div class="lg:col-span-2">
+                <label asp-for="Form.JoinedAt" class="mb-2 block text-sm font-semibold text-on-surface"></label>
+                <input asp-for="Form.JoinedAt" type="date" class="w-full rounded-2xl border-none bg-surface-container-low px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40" />
+                <span asp-validation-for="Form.JoinedAt" class="mt-2 block text-xs text-error"></span>
+            </div>
+        </div>
+
+        <div>
+            <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-br from-primary-container to-primary px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition-transform hover:scale-[1.02]">
+                Gán vào đội nhóm
+            </button>
+        </div>
+    </form>
+
+    <div class="overflow-hidden rounded-3xl bg-surface-container-lowest shadow-sm">
+        @if (Model.Assignments.Count == 0)
+        {
+            <p class="px-7 py-12 text-center text-sm font-medium text-on-surface-variant">Chưa có phân bổ nhân sự nào.</p>
+        }
+        else
+        {
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[1000px]">
+                    <thead>
+                        <tr class="border-b border-outline-variant/20 text-left text-[11px] font-extrabold uppercase tracking-widest text-on-surface-variant/70">
+                            <th class="px-7 py-5">Người dùng</th>
+                            <th class="px-5 py-5">Phòng ban</th>
+                            <th class="px-5 py-5">Đội nhóm</th>
+                            <th class="px-5 py-5">Vai trò đội</th>
+                            <th class="px-5 py-5">Ngày tham gia</th>
+                            <th class="px-5 py-5 text-right">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline-variant/15">
+                        @foreach (var row in Model.Assignments)
+                        {
+                            <tr class="hover:bg-surface-container-low transition-colors">
+                                <td class="px-7 py-4">
+                                    <p class="text-sm font-semibold text-on-surface">@row.UserDisplayName</p>
+                                    <p class="text-xs text-on-surface-variant">@row.UserEmail</p>
+                                </td>
+                                <td class="px-5 py-4 text-sm text-on-surface-variant">@row.DepartmentName</td>
+                                <td class="px-5 py-4 text-sm text-on-surface-variant">@row.TeamName</td>
+                                <td class="px-5 py-4 text-sm font-semibold text-on-surface">@row.TeamRoleName</td>
+                                <td class="px-5 py-4 text-sm text-on-surface-variant">@((row.JoinedAt?.ToString("dd/MM/yyyy")) ?? "—")</td>
+                                <td class="px-5 py-4 text-right">
+                                    <form asp-action="Remove" method="post" class="inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="userId" value="@row.UserId" />
+                                        <input type="hidden" name="teamId" value="@row.TeamId" />
+                                        <button type="submit" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-error transition-colors hover:bg-error-container/50" title="Gỡ khỏi đội nhóm" aria-label="Gỡ khỏi đội nhóm">
+                                            <span class="material-symbols-outlined text-[20px]">person_remove</span>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+}

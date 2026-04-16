@@ -100,10 +100,36 @@
                             <td class="px-5 py-4 text-sm font-semibold text-on-surface-variant">@((u.CreatedAt?.ToString("dd/MM/yyyy")) ?? "--/--/----")</td>
                             <td class="whitespace-nowrap px-5 py-4 align-middle">
                                 <div class="flex flex-nowrap items-center justify-end gap-2">
-                                    
-                                    <a asp-action="Edit" asp-route-id="@u.Id" title="Sửa" aria-label="Sửa người dùng" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-container-low text-on-surface-variant transition-colors hover:bg-slate-200">
-                                        <i class="bi bi-pencil-square text-base leading-none" aria-hidden="true"></i>
-                                    </a>
+                                    @if (User.IsInRole("ADMIN"))
+                                    {
+                                        long? currentUserId = ViewData["CurrentUserId"] is long lid ? lid : null;
+                                        var isSelf = currentUserId.HasValue && currentUserId.Value == u.Id;
+                                        var isLockedAccount = string.Equals(u.Status, "LOCKED", StringComparison.OrdinalIgnoreCase);
+                                        var canLock = !isSelf && !isLockedAccount;
+                                        var canUnlock = !isSelf && isLockedAccount;
+                                        if (canLock)
+                                        {
+                                            <form asp-action="Lock" asp-route-id="@u.Id" method="post" class="inline">
+                                                <button type="submit" title="Khóa tài khoản" aria-label="Khóa tài khoản người dùng" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-container-low text-amber-700 transition-colors hover:bg-amber-100">
+                                                    <i class="bi bi-lock-fill text-base leading-none" aria-hidden="true"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                        else if (canUnlock)
+                                        {
+                                            <form asp-action="Unlock" asp-route-id="@u.Id" method="post" class="inline">
+                                                <button type="submit" title="Mở khóa tài khoản" aria-label="Mở khóa tài khoản người dùng" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-container-low text-emerald-700 transition-colors hover:bg-emerald-100">
+                                                    <i class="bi bi-unlock-fill text-base leading-none" aria-hidden="true"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="inline-flex h-9 w-9 shrink-0 cursor-not-allowed items-center justify-center rounded-full bg-surface-container-low text-on-surface-variant/40" title="@(isSelf ? "Không thể khóa/mở khóa tài khoản của mình" : "")" aria-hidden="true">
+                                                <i class="bi @(isLockedAccount ? "bi-unlock-fill" : "bi-lock-fill") text-base leading-none"></i>
+                                            </span>
+                                        }
+                                    }
                                     <a asp-action="Details" asp-route-id="@u.Id" title="Chi tiết" aria-label="Xem chi tiết" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-container-low text-on-surface-variant transition-colors hover:bg-slate-200">
                                         <i class="bi bi-eye text-base leading-none" aria-hidden="true"></i>
                                     </a>

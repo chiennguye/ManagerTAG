@@ -1,0 +1,48 @@
+@model ManagerTAG.Models.Organization.TeamRoleInputViewModel
+@{
+    ViewData["Title"] = "Thêm vai trò đội nhóm";
+    var returnUrl = ViewData["ReturnUrl"]?.ToString();
+}
+
+<form asp-action="Create" method="post" class="space-y-6">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="returnUrl" value="@returnUrl" />
+    <div asp-validation-summary="ModelOnly" class="rounded-xl border border-error/20 bg-error-container px-4 py-3 text-sm text-error"></div>
+
+    <div class="space-y-1">
+        <p class="text-sm font-semibold text-on-surface-variant">
+            <a asp-action="Index" class="hover:underline">Vai trò đội nhóm</a>
+            <span class="mx-2">›</span>
+            <span class="text-primary">@ViewData["Title"]</span>
+        </p>
+        <h1 class="text-4xl font-extrabold tracking-tight text-on-surface">@ViewData["Title"]</h1>
+        <p class="max-w-2xl text-on-surface-variant">Tạo vai trò mới cho một đội nhóm cụ thể.</p>
+    </div>
+
+    <section class="space-y-5 rounded-3xl bg-surface-container-lowest p-6 shadow-sm lg:max-w-2xl">
+        <div>
+            <label asp-for="Name" class="mb-2 block text-sm font-semibold text-on-surface"></label>
+            <input asp-for="Name" class="w-full rounded-2xl border-none bg-surface-container-low px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40" placeholder="Ví dụ: Trưởng nhóm" autocomplete="organization-title" />
+            <span asp-validation-for="Name" class="mt-2 block text-xs text-error"></span>
+        </div>
+        <div>
+            <label asp-for="TeamId" class="mb-2 block text-sm font-semibold text-on-surface"></label>
+            <select asp-for="TeamId" asp-items="Model.TeamOptions" class="w-full rounded-2xl border-none bg-surface-container-low px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40">
+                <option value="">-- Chọn đội nhóm --</option>
+            </select>
+            <span asp-validation-for="TeamId" class="mt-2 block text-xs text-error"></span>
+        </div>
+    </section>
+
+    <div class="flex flex-wrap items-center gap-3">
+        <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-br from-primary-container to-primary px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition-transform hover:scale-[1.02]">
+            Lưu vai trò
+        </button>
+        <a asp-action="Index" class="rounded-full border border-outline-variant/40 px-6 py-3 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low">Hủy</a>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -32,4 +32,10 @@ public partial class User
     public virtual ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
 
     public virtual ICollection<Role> Roles { get; set; } = new List<Role>();
+
+    public virtual ICollection<Department> CreatedDepartments { get; set; } = new List<Department>();
+
+    public virtual ICollection<Team> CreatedTeams { get; set; } = new List<Team>();
+
+    public virtual ICollection<UserTeam> UserTeams { get; set; } = new List<UserTeam>();
 }

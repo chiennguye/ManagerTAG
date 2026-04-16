@@ -1,0 +1,371 @@
+@model ManagerTAG.Models.Organization.DepartmentsIndexViewModel
+@{
+    ViewData["Title"] = "Cấu trúc tổ chức";
+}
+
+@functions {
+    private static string HeadInitials(string? headName)
+    {
+        if (string.IsNullOrWhiteSpace(headName) || headName == "Chưa gán trưởng phòng")
+            return "?";
+        var p = headName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (p.Length >= 2)
+            return $"{char.ToUpperInvariant(p[0][0])}{char.ToUpperInvariant(p[^1][0])}";
+        return headName.Length >= 2 ? headName[..2].ToUpperInvariant() : char.ToUpperInvariant(headName[0]).ToString();
+    }
+}
+
+<section class="space-y-6">
+    <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+        <div>
+            <h1 class="mt-1.5 text-4xl font-extrabold tracking-tight text-on-surface">@ViewData["Title"]</h1>
+            <p class="mt-1 max-w-2xl text-on-surface-variant">Tổng quan các phòng ban và nhân sự chủ chốt trong hệ thống.</p>
+        </div>
+        <button type="button"
+                id="open-dept-create-drawer"
+                class="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-br from-primary-container to-primary px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition-transform hover:scale-[1.02]">
+            <span class="material-symbols-outlined text-[20px]">add</span>
+            <span>Thêm phòng ban mới</span>
+        </button>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div class="relative overflow-hidden rounded-3xl bg-surface-container-lowest p-5 shadow-sm ring-1 ring-outline-variant/10">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Tổng số phòng ban</p>
+                    <p class="mt-1.5 text-4xl font-extrabold tracking-tight text-on-surface">@Model.TotalDepartments</p>
+                    <p class="mt-1.5 text-xs font-semibold text-emerald-600">+@Model.NewDepartmentsThisMonth phòng ban mới tháng này</p>
+                </div>
+                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-100 text-blue-600 dark:bg-blue-900/50 dark:text-blue-300">
+                    <span class="material-symbols-outlined text-[28px]">account_tree</span>
+                </div>
+            </div>
+        </div>
+        <div class="relative overflow-hidden rounded-3xl bg-surface-container-lowest p-5 shadow-sm ring-1 ring-outline-variant/10">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Nhân sự chính thức</p>
+                    <p class="mt-1.5 text-4xl font-extrabold tracking-tight text-on-surface">@Model.MembersInTeams</p>
+                    <p class="mt-1.5 text-xs text-on-surface-variant">Trên tổng số @Model.CapacitySlots vị trí</p>
+                </div>
+                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-violet-100 text-violet-600 dark:bg-violet-900/40 dark:text-violet-300">
+                    <span class="material-symbols-outlined text-[28px]">badge</span>
+                </div>
+            </div>
+        </div>
+        <div class="relative overflow-hidden rounded-3xl bg-surface-container-lowest p-5 shadow-sm ring-1 ring-outline-variant/10">
+            <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Tỷ lệ lấp đầy</p>
+                    <p class="mt-1.5 text-4xl font-extrabold tracking-tight text-on-surface">@Model.FillRatePercent.ToString("0.#")%</p>
+                    <div class="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-orange-100 dark:bg-orange-950/40">
+                        <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-500" style="width: @(Math.Min(100, Model.FillRatePercent))%"></div>
+                    </div>
+                </div>
+                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-orange-100 text-orange-600 dark:bg-orange-900/40 dark:text-orange-300">
+                    <span class="material-symbols-outlined text-[28px]">donut_large</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Departments.Count == 0)
+    {
+        <div class="rounded-3xl border border-dashed border-outline-variant/40 bg-surface-container-lowest/80 px-7 py-16 text-center shadow-sm">
+            <span class="material-symbols-outlined mx-auto text-5xl text-on-surface-variant/40">domain</span>
+            <p class="mt-4 text-sm font-semibold text-on-surface">Chưa có phòng ban</p>
+            <p class="mt-1 text-sm text-on-surface-variant">Thêm dữ liệu hoặc dùng nút &quot;Thêm phòng ban mới&quot; khi chức năng sẵn sàng.</p>
+        </div>
+    }
+    else
+    {
+        <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+            @foreach (var row in Model.Departments)
+            {
+                var v = row.CardVariant;
+                var iconWrap = v switch
+                {
+                    0 => "bg-blue-100 text-blue-600 dark:bg-blue-900/50 dark:text-blue-300",
+                    1 => "bg-pink-100 text-pink-600 dark:bg-pink-900/40 dark:text-pink-300",
+                    2 => "bg-teal-100 text-teal-700 dark:bg-teal-900/40 dark:text-teal-300",
+                    _ => "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
+                };
+                var iconName = v switch
+                {
+                    0 => "menu_book",
+                    1 => "campaign",
+                    2 => "groups",
+                    _ => "payments"
+                };
+                <article class="flex flex-col overflow-hidden rounded-3xl bg-surface-container-lowest shadow-sm ring-1 ring-outline-variant/10 transition-shadow hover:shadow-md">
+                    <div class="flex items-start gap-3 border-b border-outline-variant/10 p-4">
+                        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl @iconWrap">
+                            <span class="material-symbols-outlined text-[26px]">@iconName</span>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <h2 class="truncate text-base font-bold leading-tight text-on-surface">@row.Name</h2>
+                            <div class="mt-0.5 inline-flex items-center gap-2">
+                                <p class="text-xs text-on-surface-variant">@row.TeamCount nhóm trực thuộc</p>
+                                <a asp-controller="Teams"
+                                   asp-action="Create"
+                                   asp-route-departmentId="@row.Id"
+                                   title="Thêm đội mới cho phòng ban này"
+                                   aria-label="Thêm đội mới cho phòng ban này"
+                                   class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 transition-colors hover:bg-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-300 dark:hover:bg-emerald-900/60">
+                                    <span class="material-symbols-outlined text-[16px] leading-none">add</span>
+                                </a>
+                            </div>
+                        </div>
+                        <div class="flex shrink-0 items-center gap-0.5">
+                            <button type="button"
+                                    title="Sửa"
+                                    aria-label="Sửa phòng ban"
+                                    class="dept-open-edit-drawer inline-flex h-9 w-9 items-center justify-center rounded-full text-primary transition-colors hover:bg-blue-100 dark:hover:bg-blue-900/30"
+                                    data-dept-id="@row.Id"
+                                    data-dept-name="@row.Name"
+                                    data-dept-description="@row.Description">
+                                <span class="material-symbols-outlined text-[22px]">edit</span>
+                            </button>
+                            <button type="button"
+                                    class="dept-open-delete-modal inline-flex h-9 w-9 items-center justify-center rounded-full text-error transition-colors hover:bg-error-container/50"
+                                    title="Xóa"
+                                    aria-label="Xóa phòng ban"
+                                    data-dept-id="@row.Id"
+                                    data-dept-name="@row.Name"
+                                    data-dept-teams="@row.TeamCount">
+                                <span class="material-symbols-outlined text-[22px]">delete</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex-1 px-4 py-3">
+                        @if (string.IsNullOrWhiteSpace(row.Description))
+                        {
+                            <p class="text-sm italic leading-relaxed text-on-surface-variant/60">Chưa có mô tả.</p>
+                        }
+                        else
+                        {
+                            <p class="text-sm leading-relaxed text-on-surface-variant [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical] overflow-hidden">@row.Description</p>
+                        }
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant/10 bg-surface-container-low/50 px-4 py-3">
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-extrabold uppercase tracking-widest text-on-surface-variant/70">Trưởng phòng</p>
+                            <div class="mt-1 flex items-center gap-2">
+                                @if (!string.IsNullOrWhiteSpace(row.HeadAvatarUrl))
+                                {
+                                    <img src="@row.HeadAvatarUrl" alt="" class="h-9 w-9 rounded-full object-cover ring-2 ring-outline-variant/20" />
+                                }
+                                else
+                                {
+                                    <div class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-200 text-xs font-bold text-slate-700 dark:bg-slate-700 dark:text-slate-200">
+                                        @HeadInitials(row.HeadName)
+                                    </div>
+                                }
+                                <span class="max-w-[180px] truncate text-sm font-semibold text-on-surface">@row.HeadName</span>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-200/80 px-3 py-1.5 text-xs font-bold text-slate-700 dark:bg-slate-700/80 dark:text-slate-200">
+                            <span class="material-symbols-outlined text-[16px]">groups</span>
+                            @row.MemberCount thành viên
+                        </span>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>
+
+<div id="department-drawer-overlay" class="pointer-events-none fixed inset-0 z-[109] bg-slate-900/0 opacity-0 transition-all duration-300"></div>
+<aside id="department-drawer"
+       class="fixed inset-y-0 right-0 z-[110] flex h-[100dvh] max-h-[100dvh] w-full max-w-xl translate-x-full flex-col bg-surface-container-lowest shadow-2xl ring-1 ring-outline-variant/20 transition-transform duration-300 dark:bg-slate-900"
+       aria-hidden="true">
+    <div class="flex items-center justify-between border-b border-outline-variant/15 px-6 py-4">
+        <div>
+            <h2 id="department-drawer-title" class="text-xl font-extrabold tracking-tight text-on-surface">Thêm phòng ban</h2>
+            <p id="department-drawer-subtitle" class="mt-0.5 text-sm text-on-surface-variant">Nhập thông tin phòng ban mới.</p>
+        </div>
+        <button type="button" id="department-drawer-close-top" class="inline-flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-low" aria-label="Đóng">
+            <span class="material-symbols-outlined">close</span>
+        </button>
+    </div>
+
+    <form id="department-drawer-form" method="post" class="flex h-full min-h-0 flex-1 flex-col">
+        @Html.AntiForgeryToken()
+        <input type="hidden" id="department-form-id" name="Id" value="0" />
+
+        <div class="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-5">
+            <div>
+                <label for="department-form-name" class="mb-2 block text-sm font-semibold text-on-surface">Tên phòng ban</label>
+                <input id="department-form-name"
+                       name="Name"
+                       required
+                       maxlength="100"
+                       class="w-full rounded-2xl border-none bg-surface-container-low px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+                       placeholder="Ví dụ: Kỹ thuật" />
+            </div>
+            <div>
+                <label for="department-form-description" class="mb-2 block text-sm font-semibold text-on-surface">Mô tả</label>
+                <textarea id="department-form-description"
+                          name="Description"
+                          rows="4"
+                          maxlength="2000"
+                          class="w-full resize-y rounded-2xl border-none bg-surface-container-low px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+                          placeholder="Mô tả vai trò, phạm vi hoạt động của phòng ban (tùy chọn)"></textarea>
+            </div>
+        </div>
+
+        <div class="sticky bottom-0 flex items-center justify-end gap-3 border-t border-outline-variant/15 bg-surface-container-lowest/95 px-6 py-4 backdrop-blur dark:bg-slate-900/95">
+            <button type="button" id="department-drawer-cancel" class="rounded-full border border-outline-variant/40 px-6 py-2.5 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low">Hủy</button>
+            <button type="submit" id="department-drawer-submit" class="rounded-full bg-gradient-to-br from-primary-container to-primary px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-primary/20 transition-transform hover:scale-[1.02]">Lưu phòng ban</button>
+        </div>
+    </form>
+</aside>
+
+<div id="delete-dept-modal"
+     class="fixed inset-0 z-[100] hidden items-center justify-center p-4"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="delete-dept-title">
+    <button type="button" class="absolute inset-0 bg-slate-900/45 backdrop-blur-[2px]" data-modal-backdrop aria-label="Đóng"></button>
+    <div class="relative z-10 w-full max-w-md rounded-3xl bg-surface-container-lowest p-6 shadow-2xl ring-1 ring-outline-variant/20 dark:bg-slate-900">
+        <h2 id="delete-dept-title" class="text-lg font-bold text-on-surface">Xóa phòng ban?</h2>
+        <p id="delete-dept-modal-text" class="mt-3 text-sm leading-relaxed text-on-surface-variant"></p>
+        <form asp-controller="Departments" asp-action="Delete" method="post" id="delete-dept-form" class="mt-6 flex flex-wrap items-center gap-3">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" id="delete-dept-id" value="" />
+            <button type="button" data-modal-cancel class="rounded-full border border-outline-variant/40 px-6 py-2.5 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-low">Hủy</button>
+            <button type="submit" id="delete-dept-submit" class="rounded-full bg-error px-6 py-2.5 text-sm font-semibold text-white shadow-lg transition-transform hover:scale-[1.02]">Xác nhận xóa</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var drawer = document.getElementById('department-drawer');
+            var drawerOverlay = document.getElementById('department-drawer-overlay');
+            var drawerTitle = document.getElementById('department-drawer-title');
+            var drawerSubtitle = document.getElementById('department-drawer-subtitle');
+            var drawerForm = document.getElementById('department-drawer-form');
+            var drawerId = document.getElementById('department-form-id');
+            var drawerName = document.getElementById('department-form-name');
+            var drawerDescription = document.getElementById('department-form-description');
+            var drawerSubmit = document.getElementById('department-drawer-submit');
+            var drawerCreateBtn = document.getElementById('open-dept-create-drawer');
+            var drawerCloseTop = document.getElementById('department-drawer-close-top');
+            var drawerCancel = document.getElementById('department-drawer-cancel');
+            var createAction = '@Url.Action("Create", "Departments")';
+            var editActionTemplate = '@Url.Action("Edit", "Departments", new { id = "__id__" })';
+
+            function openDrawer() {
+                if (!drawer || !drawerOverlay) return;
+                drawer.setAttribute('aria-hidden', 'false');
+                drawer.classList.remove('translate-x-full');
+                drawerOverlay.classList.remove('pointer-events-none', 'opacity-0', 'bg-slate-900/0');
+                drawerOverlay.classList.add('opacity-100', 'bg-slate-900/35');
+                document.body.classList.add('overflow-hidden');
+            }
+
+            function closeDrawer() {
+                if (!drawer || !drawerOverlay) return;
+                drawer.setAttribute('aria-hidden', 'true');
+                drawer.classList.add('translate-x-full');
+                drawerOverlay.classList.add('opacity-0', 'bg-slate-900/0');
+                drawerOverlay.classList.remove('opacity-100', 'bg-slate-900/35');
+                drawerOverlay.classList.add('pointer-events-none');
+                document.body.classList.remove('overflow-hidden');
+            }
+
+            function openCreateDrawer() {
+                if (!drawerForm || !drawerTitle || !drawerSubtitle || !drawerId || !drawerName || !drawerDescription || !drawerSubmit) return;
+                drawerForm.setAttribute('action', createAction);
+                drawerTitle.textContent = 'Thêm phòng ban';
+                drawerSubtitle.textContent = 'Nhập thông tin phòng ban mới.';
+                drawerSubmit.textContent = 'Lưu phòng ban';
+                drawerId.value = '0';
+                drawerName.value = '';
+                drawerDescription.value = '';
+                openDrawer();
+                setTimeout(function () { drawerName.focus(); }, 120);
+            }
+
+            function openEditDrawer(btn) {
+                if (!btn || !drawerForm || !drawerTitle || !drawerSubtitle || !drawerId || !drawerName || !drawerDescription || !drawerSubmit) return;
+                var id = btn.getAttribute('data-dept-id') || '0';
+                var name = btn.getAttribute('data-dept-name') || '';
+                var description = btn.getAttribute('data-dept-description') || '';
+                drawerForm.setAttribute('action', editActionTemplate.replace('__id__', id));
+                drawerTitle.textContent = 'Sửa phòng ban';
+                drawerSubtitle.textContent = 'Cập nhật thông tin phòng ban.';
+                drawerSubmit.textContent = 'Cập nhật';
+                drawerId.value = id;
+                drawerName.value = name;
+                drawerDescription.value = description;
+                openDrawer();
+                setTimeout(function () { drawerName.focus(); }, 120);
+            }
+
+            if (drawerCreateBtn) drawerCreateBtn.addEventListener('click', openCreateDrawer);
+            document.querySelectorAll('.dept-open-edit-drawer').forEach(function (btn) {
+                btn.addEventListener('click', function () { openEditDrawer(btn); });
+            });
+            if (drawerOverlay) drawerOverlay.addEventListener('click', closeDrawer);
+            if (drawerCloseTop) drawerCloseTop.addEventListener('click', closeDrawer);
+            if (drawerCancel) drawerCancel.addEventListener('click', closeDrawer);
+
+            var modal = document.getElementById('delete-dept-modal');
+            var form = document.getElementById('delete-dept-form');
+            var inputId = document.getElementById('delete-dept-id');
+            var textEl = document.getElementById('delete-dept-modal-text');
+            var btnSubmit = document.getElementById('delete-dept-submit');
+            if (!modal || !form || !inputId || !textEl || !btnSubmit) return;
+
+            function openModal() {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.body.classList.add('overflow-hidden');
+            }
+            function closeModal() {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.body.classList.remove('overflow-hidden');
+            }
+
+            document.querySelectorAll('.dept-open-delete-modal').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var id = btn.getAttribute('data-dept-id');
+                    var name = btn.getAttribute('data-dept-name') || '';
+                    var teams = parseInt(btn.getAttribute('data-dept-teams') || '0', 10);
+                    inputId.value = id;
+                    if (teams > 0) {
+                        textEl.textContent = 'Không thể xóa phòng ban "' + name + '" vì còn ' + teams + ' đội nhóm trực thuộc. Hãy chuyển hoặc xóa các đội trước.';
+                        btnSubmit.classList.add('hidden');
+                        btnSubmit.disabled = true;
+                    } else {
+                        textEl.textContent = 'Bạn có chắc muốn xóa phòng ban "' + name + '"? Hành động này không thể hoàn tác.';
+                        btnSubmit.classList.remove('hidden');
+                        btnSubmit.disabled = false;
+                    }
+                    openModal();
+                });
+            });
+
+            document.querySelectorAll('[data-modal-backdrop], [data-modal-cancel]').forEach(function (el) {
+                el.addEventListener('click', closeModal);
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    if (modal && !modal.classList.contains('hidden')) {
+                        closeModal();
+                        return;
+                    }
+                    if (drawer && drawer.getAttribute('aria-hidden') === 'false') {
+                        closeDrawer();
+                    }
+                }
+            });
+        })();
+    </script>
+}

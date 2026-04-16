@@ -23,11 +23,58 @@
        
         @if (User.IsInRole("ADMIN"))
         {
-            <a asp-controller="Auth" asp-action="Index" class="@(currentController == "Auth" && currentAction == "Index" ? activeClass : normalClass)">
-                <span class="material-symbols-outlined group-hover:scale-110 transition-transform">group</span>
-                <span>Quản lý người dùng</span>
-            </a>
+            var orgOpen =
+                string.Equals(currentController, "Auth", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(currentController, "Departments", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(currentController, "Teams", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(currentController, "TeamRoles", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(currentController, "UserTeams", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(currentController, "Permissions", StringComparison.OrdinalIgnoreCase);
+            var usersActive = string.Equals(currentController, "Auth", StringComparison.OrdinalIgnoreCase);
+            var deptActive = string.Equals(currentController, "Departments", StringComparison.OrdinalIgnoreCase);
+            var teamsActive = string.Equals(currentController, "Teams", StringComparison.OrdinalIgnoreCase);
+            var teamRolesActive = string.Equals(currentController, "TeamRoles", StringComparison.OrdinalIgnoreCase);
+            var userTeamsActive = string.Equals(currentController, "UserTeams", StringComparison.OrdinalIgnoreCase);
+            var permActive = string.Equals(currentController, "Permissions", StringComparison.OrdinalIgnoreCase);
+            var orgSummaryClass = orgOpen
+                ? "flex w-full cursor-pointer list-none items-center gap-3 rounded-full bg-blue-100 px-4 py-3 font-semibold text-blue-700 transition-colors dark:bg-blue-900/40 dark:text-blue-200 [&::-webkit-details-marker]:hidden"
+                : "flex w-full cursor-pointer list-none items-center gap-3 rounded-full px-4 py-3 text-slate-600 transition-all duration-200 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800 [&::-webkit-details-marker]:hidden";
+            var subActive = "flex items-center gap-2 rounded-full bg-blue-100 py-2.5 pl-11 pr-4 text-sm font-semibold text-blue-700 dark:bg-blue-900/40 dark:text-blue-200";
+            var subNormal = "flex items-center gap-2 rounded-full py-2.5 pl-11 pr-4 text-sm text-slate-600 transition-colors hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800";
 
+            <details class="group rounded-2xl" @(orgOpen ? "open" : null)>
+                <summary class="@orgSummaryClass">
+                    <span class="material-symbols-outlined shrink-0" style="font-variation-settings: 'FILL' 1;">account_tree</span>
+                    <span class="min-w-0 flex-1 text-left">Tổ chức bộ máy</span>
+                    <span class="material-symbols-outlined shrink-0 text-lg text-slate-500 transition-transform duration-200 group-open:rotate-180 dark:text-slate-400">expand_more</span>
+                </summary>
+                <div class="mt-1 space-y-0.5 pb-1 pt-0">
+                    <a asp-controller="Auth" asp-action="Index" class="@(usersActive ? subActive : subNormal)">
+                        <span class="material-symbols-outlined text-[18px] leading-none text-slate-500 dark:text-slate-400">group</span>
+                        <span>Quản lý người dùng</span>
+                    </a>
+                    <a asp-controller="Departments" asp-action="Index" class="@(deptActive ? subActive : subNormal)">
+                        <span class="material-symbols-outlined text-[18px] leading-none text-slate-500 dark:text-slate-400">domain</span>
+                        <span>Phòng ban</span>
+                    </a>
+                    <a asp-controller="Teams" asp-action="Index" class="@(teamsActive ? subActive : subNormal)">
+                        <span class="material-symbols-outlined text-[18px] leading-none text-slate-500 dark:text-slate-400">diversity_3</span>
+                        <span>Đội nhóm</span>
+                    </a>
+                    <a asp-controller="TeamRoles" asp-action="Index" class="@(teamRolesActive ? subActive : subNormal)">
+                        <span class="material-symbols-outlined text-[18px] leading-none text-slate-500 dark:text-slate-400">manage_accounts</span>
+                        <span>Vai trò đội nhóm</span>
+                    </a>
+                    <a asp-controller="UserTeams" asp-action="Index" class="@(userTeamsActive ? subActive : subNormal)">
+                        <span class="material-symbols-outlined text-[18px] leading-none text-slate-500 dark:text-slate-400">person_add</span>
+                        <span>Phân bổ nhân sự</span>
+                    </a>
+                    <a asp-controller="Permissions" asp-action="Index" class="@(permActive ? subActive : subNormal)">
+                        <span class="material-symbols-outlined text-[18px] leading-none text-slate-500 dark:text-slate-400">key</span>
+                        <span>Quyền hạn</span>
+                    </a>
+                </div>
+            </details>
         }
          <a asp-controller="Home" asp-action="Privacy" class="@(currentController == "Home" && currentAction == "Privacy" ? activeClass : normalClass)">
             <span class="material-symbols-outlined group-hover:scale-110 transition-transform">lock</span>

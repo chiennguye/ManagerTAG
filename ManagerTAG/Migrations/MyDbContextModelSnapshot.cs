@@ -19,6 +19,59 @@ namespace ManagerTAG.Migrations
                 .HasAnnotation("ProductVersion", "10.0.1")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
+            modelBuilder.Entity("ManagerTAG.data.Entities.Department", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("timestamp")
+                        .HasColumnName("created_at");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("PRIMARY");
+
+                    b.HasIndex("CreatedBy");
+
+                    b.ToTable("departments", (string)null);
+                });
+
+            modelBuilder.Entity("ManagerTAG.data.Entities.Permission", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("PRIMARY");
+
+                    b.ToTable("permissions", (string)null);
+                });
+
             modelBuilder.Entity("ManagerTAG.data.Entities.RefreshToken", b =>
                 {
                     b.Property<long>("Id")
@@ -82,6 +135,70 @@ namespace ManagerTAG.Migrations
                         .IsUnique();
 
                     b.ToTable("roles", (string)null);
+                });
+
+            modelBuilder.Entity("ManagerTAG.data.Entities.Team", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("timestamp")
+                        .HasColumnName("created_at");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by");
+
+                    b.Property<long>("DepartmentId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("department_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("PRIMARY");
+
+                    b.HasIndex(new[] { "CreatedBy" }, "fk_teams_created_by");
+
+                    b.HasIndex(new[] { "DepartmentId" }, "fk_teams_department");
+
+                    b.ToTable("teams", (string)null);
+                });
+
+            modelBuilder.Entity("ManagerTAG.data.Entities.TeamRole", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("timestamp")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("name");
+
+                    b.Property<long>("TeamId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("team_id");
+
+                    b.HasKey("Id")
+                        .HasName("PRIMARY");
+
+                    b.HasIndex(new[] { "TeamId" }, "fk_team_roles_team");
+
+                    b.ToTable("team_roles", (string)null);
                 });
 
             modelBuilder.Entity("ManagerTAG.data.Entities.User", b =>
@@ -154,6 +271,70 @@ namespace ManagerTAG.Migrations
                     b.ToTable("users", (string)null);
                 });
 
+            modelBuilder.Entity("ManagerTAG.data.Entities.UserTeam", b =>
+                {
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("user_id");
+
+                    b.Property<long>("TeamId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("team_id");
+
+                    b.Property<DateTime?>("JoinedAt")
+                        .HasColumnType("timestamp")
+                        .HasColumnName("joined_at");
+
+                    b.Property<long>("TeamRoleId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("role_id");
+
+                    b.HasKey("UserId", "TeamId")
+                        .HasName("PRIMARY");
+
+                    b.HasIndex("TeamId");
+
+                    b.HasIndex(new[] { "TeamRoleId" }, "fk_user_teams_team_role");
+
+                    b.ToTable("user_teams", (string)null);
+                });
+
+            modelBuilder.Entity("RolePermissionsJoin", b =>
+                {
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int")
+                        .HasColumnName("role_id");
+
+                    b.Property<int>("PermissionId")
+                        .HasColumnType("int")
+                        .HasColumnName("permission_id");
+
+                    b.HasKey("RoleId", "PermissionId")
+                        .HasName("PRIMARY");
+
+                    b.HasIndex(new[] { "PermissionId" }, "fk_role_permissions_permission");
+
+                    b.ToTable("role_permissions", (string)null);
+                });
+
+            modelBuilder.Entity("TeamRolePermissionsJoin", b =>
+                {
+                    b.Property<long>("TeamRoleId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("team_role_id");
+
+                    b.Property<int>("PermissionId")
+                        .HasColumnType("int")
+                        .HasColumnName("permission_id");
+
+                    b.HasKey("TeamRoleId", "PermissionId")
+                        .HasName("PRIMARY");
+
+                    b.HasIndex(new[] { "PermissionId" }, "fk_team_role_permissions_permission");
+
+                    b.ToTable("team_role_permissions", (string)null);
+                });
+
             modelBuilder.Entity("UsersRole", b =>
                 {
                     b.Property<long>("UserId")
@@ -172,6 +353,17 @@ namespace ManagerTAG.Migrations
                     b.ToTable("users_roles", (string)null);
                 });
 
+            modelBuilder.Entity("ManagerTAG.data.Entities.Department", b =>
+                {
+                    b.HasOne("ManagerTAG.data.Entities.User", "CreatedByUser")
+                        .WithMany("CreatedDepartments")
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_departments_created_by_user");
+
+                    b.Navigation("CreatedByUser");
+                });
+
             modelBuilder.Entity("ManagerTAG.data.Entities.RefreshToken", b =>
                 {
                     b.HasOne("ManagerTAG.data.Entities.User", "User")
@@ -182,6 +374,103 @@ namespace ManagerTAG.Migrations
                         .HasConstraintName("fk_refresh_user");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ManagerTAG.data.Entities.Team", b =>
+                {
+                    b.HasOne("ManagerTAG.data.Entities.User", "CreatedByUser")
+                        .WithMany("CreatedTeams")
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_teams_created_by_user");
+
+                    b.HasOne("ManagerTAG.data.Entities.Department", "Department")
+                        .WithMany("Teams")
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_teams_department");
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("Department");
+                });
+
+            modelBuilder.Entity("ManagerTAG.data.Entities.TeamRole", b =>
+                {
+                    b.HasOne("ManagerTAG.data.Entities.Team", "Team")
+                        .WithMany("TeamRoles")
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_team_roles_team");
+
+                    b.Navigation("Team");
+                });
+
+            modelBuilder.Entity("ManagerTAG.data.Entities.UserTeam", b =>
+                {
+                    b.HasOne("ManagerTAG.data.Entities.Team", "Team")
+                        .WithMany("UserTeams")
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_teams_team");
+
+                    b.HasOne("ManagerTAG.data.Entities.TeamRole", "TeamRole")
+                        .WithMany("UserTeams")
+                        .HasForeignKey("TeamRoleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_teams_team_role");
+
+                    b.HasOne("ManagerTAG.data.Entities.User", "User")
+                        .WithMany("UserTeams")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_teams_user");
+
+                    b.Navigation("Team");
+
+                    b.Navigation("TeamRole");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("RolePermissionsJoin", b =>
+                {
+                    b.HasOne("ManagerTAG.data.Entities.Permission", null)
+                        .WithMany()
+                        .HasForeignKey("PermissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_role_permissions_permission");
+
+                    b.HasOne("ManagerTAG.data.Entities.Role", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_role_permissions_role");
+                });
+
+            modelBuilder.Entity("TeamRolePermissionsJoin", b =>
+                {
+                    b.HasOne("ManagerTAG.data.Entities.Permission", null)
+                        .WithMany()
+                        .HasForeignKey("PermissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_team_role_permissions_permission");
+
+                    b.HasOne("ManagerTAG.data.Entities.TeamRole", null)
+                        .WithMany()
+                        .HasForeignKey("TeamRoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_team_role_permissions_team_role");
                 });
 
             modelBuilder.Entity("UsersRole", b =>
@@ -201,9 +490,32 @@ namespace ManagerTAG.Migrations
                         .HasConstraintName("fk_users_roles_user");
                 });
 
+            modelBuilder.Entity("ManagerTAG.data.Entities.Department", b =>
+                {
+                    b.Navigation("Teams");
+                });
+
+            modelBuilder.Entity("ManagerTAG.data.Entities.Team", b =>
+                {
+                    b.Navigation("TeamRoles");
+
+                    b.Navigation("UserTeams");
+                });
+
+            modelBuilder.Entity("ManagerTAG.data.Entities.TeamRole", b =>
+                {
+                    b.Navigation("UserTeams");
+                });
+
             modelBuilder.Entity("ManagerTAG.data.Entities.User", b =>
                 {
+                    b.Navigation("CreatedDepartments");
+
+                    b.Navigation("CreatedTeams");
+
                     b.Navigation("RefreshTokens");
+
+                    b.Navigation("UserTeams");
                 });
 #pragma warning restore 612, 618
         }
